@@ -77,7 +77,7 @@ MONTH=$(vnstat -i $IFACE | awk -v m="$MONTH_NAME" '
 $1 ~ m {print $8" "$9}
 ')
 
-TOTAL_BW=$(vnstat --oneline | cut -d; -f15)
+TOTAL_BW=$(vnstat --oneline | cut -d\; -f15)
 
 [[ -z "$YESTERDAY" ]] && YESTERDAY="0 B"
 [[ -z "$TOTAL_BW" ]] && TOTAL_BW="0 B"
