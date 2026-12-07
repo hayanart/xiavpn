@@ -1,4 +1,6 @@
 #!/bin/bash
+# Keluar langsung kalau dipanggil tanpa terminal (panel/bot/skrip)
+[ -t 0 ] || exit 0
 # Menu VMess - by xiavpn
 
 GREEN='\e[1;32m'

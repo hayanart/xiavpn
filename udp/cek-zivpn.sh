@@ -78,5 +78,8 @@ echo -e "${WHITE}Total Users${NC} : $TOTAL"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
 echo ""
+# Hanya kembali ke menu kalau dipanggil dari terminal (hindari hang non-interaktif)
+if [ -t 0 ]; then
 read -n 1 -s -r -p "Press any key to back menu..."
 m-zivpn
+fi

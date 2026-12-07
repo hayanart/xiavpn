@@ -59,8 +59,8 @@ services=(
 nginx
 xray
 dropbear
-ws-dropbear
-ws-stunnel
+dropbear-ws
+stunnel-ws
 udp-custom
 udpgw
 stunnel4
@@ -84,8 +84,8 @@ info "Removing systemd services..."
 
 rm -f /etc/systemd/system/xray.service
 rm -f /etc/systemd/system/dropbear.service
-rm -f /etc/systemd/system/ws-dropbear.service
-rm -f /etc/systemd/system/ws-stunnel.service
+rm -f /etc/systemd/system/dropbear-ws.service
+rm -f /etc/systemd/system/stunnel-ws.service
 rm -f /etc/systemd/system/udp-custom.service
 rm -f /etc/systemd/system/udpgw.service
 rm -f /etc/systemd/system/zivpn.service
@@ -103,8 +103,8 @@ sleep 3
 info "Removing binaries..."
 
 rm -f /usr/local/bin/xray
-rm -f /usr/local/bin/ws-dropbear
-rm -f /usr/local/bin/ws-stunnel
+rm -f /usr/local/bin/dropbearws
+rm -f /usr/local/bin/stunnelws
 rm -f /usr/local/bin/udp-custom
 rm -f /usr/local/bin/badvpn-udpgw
 rm -f /usr/local/bin/zivpn

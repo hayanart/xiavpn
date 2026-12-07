@@ -88,6 +88,15 @@ dropbearkey -t rsa -f /etc/dropbear/dropbear_rsa_host_key
 [ ! -f /etc/dropbear/dropbear_ecdsa_host_key ] && \
 dropbearkey -t ecdsa -f /etc/dropbear/dropbear_ecdsa_host_key
 
+[ ! -f /etc/dropbear/dropbear_ed25519_host_key ] && \
+dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key
+
+# ================= SHELLS =================
+
+# Dropbear menolak login kalau shell akun tidak terdaftar di /etc/shells.
+# Ubuntu 24.04 bawaan tidak mencantumkan /bin/false — tambahkan (idempotent).
+grep -qx "/bin/false" /etc/shells || echo "/bin/false" >> /etc/shells
+
 # ================= BANNER =================
 
 cp ~/xiavpn/config/issue.net /etc/issue.net
@@ -236,8 +245,8 @@ sleep 2
 for svc in \
     ssh \
     dropbear \
-    ws-dropbear \
-    ws-stunnel \
+    dropbear-ws \
+    stunnel-ws \
     udpgw \
     udp-custom
 do

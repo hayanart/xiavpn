@@ -11,7 +11,7 @@ Di zone `slowaethernal.eu.cc`, tambah 2 record — keduanya **DNS only**:
 
 | Type | Name | Content |
 |------|------|---------|
-| A | `dns` | `213.163.201.138` |
+| A | `dns` | `<IP publik VPS>` |
 | NS | `slow` | `dns.slowaethernal.eu.cc` |
 
 Tunggu sampai delegasinya aktif. Cek dari mana saja:
@@ -20,7 +20,7 @@ Tunggu sampai delegasinya aktif. Cek dari mana saja:
 nslookup slow.slowaethernal.eu.cc
 # harus menjawab: dns.slowaethernal.eu.cc
 nslookup dns.slowaethernal.eu.cc
-# harus menjawab: 213.163.201.138
+# harus menjawab: <IP publik VPS>
 ```
 
 ## 2. Install di VPS
@@ -61,7 +61,7 @@ oleh `install-slowdns.sh` ke `/usr/bin/m-slowdns`.
 - Nameserver: `slow.slowaethernal.eu.cc`
 - Public key: isi dari `/etc/slowdns/info.txt`
 - Akun: akun SSH yang dibuat lewat menu `[1] SSH` (username + password)
-- DNS server di aplikasi (bila diminta): `213.163.201.138`
+- DNS server di aplikasi (bila diminta): `<IP publik VPS>`
 
 ## 4. Hapus
 

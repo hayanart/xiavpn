@@ -17,7 +17,7 @@ echo ""
 printf "%-15s %-18s\n" "USERNAME" "IP CLIENT"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-users=$(jq -r '.inbounds[] | select(.tag=="vmess-tls") | .settings.clients[].email' $CONFIG)
+users=$(jq -r '.inbounds[] | select(.tag=="vmess-ws-tls") | .settings.clients[].email' $CONFIG)
 
 ips=$(grep "accepted" $LOG \
 | awk -F'from ' '{print $2}' \
@@ -37,6 +37,8 @@ done
 echo ""
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 
+# Hanya kembali ke menu kalau dipanggil dari terminal (hindari hang non-interaktif)
+if [ -t 0 ]; then
 read -n 1 -s -r -p "Tekan apa saja untuk kembali ke menu..."
-
 m-vmess
+fi

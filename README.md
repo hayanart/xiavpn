@@ -90,8 +90,8 @@ systemctl status xray
 Check SSH WS:
 
 ```bash
-systemctl status ws-dropbear
-systemctl status ws-stunnel
+systemctl status dropbear-ws
+systemctl status stunnel-ws
 ```
 
 Check UDP Tunnel:

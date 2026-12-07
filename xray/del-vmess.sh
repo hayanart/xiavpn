@@ -72,9 +72,6 @@ fi
 
 mv /tmp/config.json $CONFIG
 
-# hapus comment expiry (format lama)
-sed -i "/#vmess $user/d" $CONFIG
-
 # hapus user dari database
 if [[ -f "$DB" ]]; then
 sed -i "/^${user} /d" "$DB"
@@ -97,6 +94,8 @@ echo ""
 echo -e "${GREEN}✅ User VMess '${user}' berhasil dihapus!${NC}"
 echo ""
 
+# Hanya kembali ke menu kalau dipanggil dari terminal (hindari hang non-interaktif)
+if [ -t 0 ]; then
 read -n 1 -s -r -p "Tekan apa saja untuk kembali ke menu..."
-
 m-vmess
+fi

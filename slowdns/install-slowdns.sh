@@ -17,7 +17,7 @@
 #      dan simpan di /etc/slowdns/info.txt
 #
 # Prasyarat DNS (di Cloudflare, zone slowaethernal.eu.cc — keduanya DNS-only):
-#   A  dns  -> 213.163.201.138
+#   A  dns  -> <IP publik VPS ini>
 #   NS slow -> dns.slowaethernal.eu.cc
 set -euo pipefail
 
@@ -28,6 +28,13 @@ UPSTREAM="https://www.bamsoftware.com/git/dnstt.git"
 if [ "$(id -u)" -ne 0 ]; then
   echo "Jalankan sebagai root (sudo)." >&2
   exit 1
+fi
+
+# IP publik server ini — dipakai untuk pengingat record DNS di akhir install.
+# (Jangan hardcode IP lagi: dulu tertulis IP node lama yang sudah mati.)
+PUBLIC_IP="$(curl -fsSL -4 --max-time 10 https://api.ipify.org 2>/dev/null || true)"
+if [ -z "$PUBLIC_IP" ]; then
+  PUBLIC_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 fi
 
 echo "== SlowDNS install =="
@@ -154,5 +161,5 @@ echo "Info tersimpan di /etc/slowdns/info.txt"
 echo "Buat akun SlowDNS: jalankan  m-slowdns"
 echo "==========================================================="
 echo "Jangan lupa 2 record di Cloudflare (DNS-only):"
-echo "  A  dns  -> 213.163.201.138"
+echo "  A  dns  -> ${PUBLIC_IP:-<IP-publik-VPS>}"
 echo "  NS slow -> dns.slowaethernal.eu.cc"

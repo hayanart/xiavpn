@@ -147,6 +147,8 @@ echo ""
 echo "Database User  : /etc/xray/vless.db"
 echo ""
 
+# Hanya kembali ke menu kalau dipanggil dari terminal (hindari hang non-interaktif)
+if [ -t 0 ]; then
 read -n 1 -s -r -p "Tekan apa saja untuk kembali ke menu..."
-
 m-vless
+fi
