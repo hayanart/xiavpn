@@ -8,6 +8,10 @@ echo "" > /root/log-install.txt
 
 cd "$(dirname "$0")"
 
+# Simpan seluruh output setup ke log persisten, supaya kegagalan tidak
+# hilang saat reboot (sebelumnya output hanya ada di screen).
+exec > >(tee -a /root/setup.log) 2>&1
+
 # Installer harus non-interaktif (sekali-klik): jangan sampai apt/dpkg
 # berhenti nanya (mis. conffile) dan nungguin jawaban.
 # (Tes 2026-11-23: apt-get upgrade sempat macet ±10 mnt di prompt
@@ -41,6 +45,21 @@ function warn() {
 
 function error() {
     echo -e "${red}[ERROR]${NC} $1"
+}
+
+# Jalankan satu sub-installer dan BERHENTI kalau gagal — jangan lanjut
+# ke installer berikutnya, jangan reboot, jangan mencetak ringkasan
+# sukses palsu. (Dulu setup lanjut diam-diam walau sub-installer gagal.)
+run_step() {
+    local label="$1"; shift
+    info "Installing $label..."
+    bash "$@"
+    local rc=$?
+    if [ "$rc" -ne 0 ]; then
+        error "Installer $label GAGAL (exit code $rc). Setup dihentikan — periksa /root/setup.log untuk detail."
+        sleep 2
+        exit 1
+    fi
 }
 
 # ==========================================
@@ -193,20 +212,15 @@ sleep 2
 # RUN INSTALLER
 # ==========================================
 
-info "Installing NGINX Reverse Proxy..."
-bash install/nginx.sh
+run_step "NGINX Reverse Proxy" install/nginx.sh
 
-info "Installing XRAY Core..."
-bash install/xray.sh
+run_step "XRAY Core" install/xray.sh
 
-info "Installing SSH Websocket..."
-bash install/ssh.sh
+run_step "SSH Websocket" install/ssh.sh
 
-info "Installing WireGuard..."
-bash install/wg.sh
+run_step "WireGuard" install/wg.sh
 
-info "Installing UDP ZIVPN..."
-bash install/zivpn.sh
+run_step "UDP ZIVPN" install/zivpn.sh
 
 # ==========================================
 # COPY MENU COMMAND
@@ -304,6 +318,23 @@ chmod 644 /root/.profile
 
 rm -f cf
 rm -f ins-xray.sh
+
+# ==========================================
+# VERIFIKASI AKHIR
+# ==========================================
+
+# Jangan pernah mencetak "INSTALLATION DONE" kalau ada service yang
+# tidak aktif — itu ringkasan palsu.
+info "Memverifikasi semua service aktif..."
+
+for _svc in xray nginx ssh dropbear dropbear-ws stunnel-ws udpgw udp-custom zivpn wg-quick@wg0 cron; do
+    if ! systemctl is-active --quiet "$_svc"; then
+        error "Service $_svc tidak aktif setelah install. Setup dihentikan — periksa /root/setup.log dan journalctl -u $_svc."
+        sleep 2
+        exit 1
+    fi
+done
+unset _svc
 
 # ==========================================
 # FINISH

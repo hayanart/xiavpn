@@ -5,7 +5,10 @@ GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-BASE_DIR="/root/xiavpn"
+# Lokasi repo ditentukan dari lokasi script ini (bukan hardcode
+# /root/xiavpn), supaya install tetap jalan walau repo di-clone ke
+# direktori lain (mis. /root/xiavpn-fix saat tes).
+BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if [[ ! -d "$BASE_DIR" ]]; then
     echo -e "${RED}[ERROR] Repo not found!${NC}"

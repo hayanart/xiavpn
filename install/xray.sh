@@ -11,6 +11,11 @@ clear
 echo -e "${GREEN}▶️ Installing Xray Core...${NC}"
 sleep 1
 
+# Lokasi repo ditentukan dari lokasi script ini (bukan hardcode
+# /root/xiavpn), supaya install tetap jalan walau repo di-clone ke
+# direktori lain (mis. /root/xiavpn-fix saat tes).
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 # ================= VALIDATION =================
 
 if ! command -v nginx >/dev/null 2>&1; then
@@ -19,12 +24,12 @@ echo -e "${RED}Run install/nginx.sh first${NC}"
 exit 1
 fi
 
-if [[ ! -f ~/xiavpn/config/xray.json ]]; then
+if [[ ! -f "$REPO_DIR"/config/xray.json ]]; then
 echo -e "${RED}[ERROR] xray.json not found!${NC}"
 exit 1
 fi
 
-if [[ ! -f ~/xiavpn/config/xray.conf ]]; then
+if [[ ! -f "$REPO_DIR"/config/xray.conf ]]; then
 echo -e "${RED}[ERROR] xray.conf not found!${NC}"
 exit 1
 fi
@@ -137,10 +142,10 @@ chmod 644 /etc/xray/cert.crt
 
 # ================= XRAY CONFIG =================
 
-cp ~/xiavpn/config/xray.json \
+cp "$REPO_DIR"/config/xray.json \
 /etc/xray/config.json
 
-cp ~/xiavpn/config/xray.conf \
+cp "$REPO_DIR"/config/xray.conf \
 /etc/nginx/conf.d/xray.conf
 
 chmod 644 /etc/xray/config.json

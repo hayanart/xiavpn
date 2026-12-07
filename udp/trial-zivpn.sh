@@ -14,6 +14,11 @@ CYAN='\033[1;36m'
 WHITE='\033[1;37m'
 NC='\033[0m'
 
+# rebuild-config.sh ada di direktori yang sama dengan script ini
+# (saat runtime: /etc/xiavpn/udp). Jangan hardcode /root/xiavpn —
+# repo bisa di-clone ke direktori lain dan /root/xiavpn bisa tidak ada.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${GREEN}      TRIAL ZIVPN USER${NC}"
 echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
@@ -49,7 +54,7 @@ echo "$USER $EXP" >> $DB
 # REBUILD CONFIG
 # ==============================
 
-bash /root/xiavpn/udp/rebuild-config.sh
+bash "$SCRIPT_DIR/rebuild-config.sh"
 
 # ==============================
 # GET DOMAIN

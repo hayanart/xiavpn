@@ -10,7 +10,10 @@ YELLOW='\033[1;33m'
 CYAN='\033[1;36m'
 NC='\033[0m'
 
-BASE_DIR="/root/xiavpn"
+# Lokasi repo ditentukan dari lokasi script ini (bukan hardcode
+# /root/xiavpn), supaya uninstall menghapus sumber yang benar walau
+# repo di-clone ke direktori lain.
+BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ================= CHECK ROOT =================
 

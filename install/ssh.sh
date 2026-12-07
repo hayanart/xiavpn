@@ -14,9 +14,14 @@ clear
 echo -e "${GREEN}▶️ Installing SSH + WebSocket...${NC}"
 sleep 1
 
+# Lokasi repo ditentukan dari lokasi script ini (bukan hardcode
+# /root/xiavpn), supaya install tetap jalan walau repo di-clone ke
+# direktori lain (mis. /root/xiavpn-fix saat tes).
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 # ================= VALIDATION =================
 
-if [[ ! -f ~/xiavpn/config/issue.net ]]; then
+if [[ ! -f "$REPO_DIR"/config/issue.net ]]; then
     echo -e "${RED}[ERROR] issue.net not found!${NC}"
     exit 1
 fi
@@ -99,7 +104,7 @@ grep -qx "/bin/false" /etc/shells || echo "/bin/false" >> /etc/shells
 
 # ================= BANNER =================
 
-cp ~/xiavpn/config/issue.net /etc/issue.net
+cp "$REPO_DIR"/config/issue.net /etc/issue.net
 chmod 644 /etc/issue.net
 
 # ================= DROPBEAR CONFIG =================
@@ -136,7 +141,7 @@ if ! command -v go >/dev/null 2>&1; then
     apt install -y golang-go
 fi
 
-cd ~/xiavpn/internal/go || exit 1
+cd "$REPO_DIR"/internal/go || exit 1
 
 go build -ldflags="-s -w" \
     -o /usr/local/bin/dropbearws \
@@ -155,10 +160,10 @@ go build -ldflags="-s -w" \
 chmod +x /usr/local/bin/dropbearws
 chmod +x /usr/local/bin/stunnelws
 
-cp ~/xiavpn/internal/go/dropbear-ws.service \
+cp "$REPO_DIR"/internal/go/dropbear-ws.service \
     /etc/systemd/system/dropbear-ws.service
 
-cp ~/xiavpn/internal/go/stunnel-ws.service \
+cp "$REPO_DIR"/internal/go/stunnel-ws.service \
     /etc/systemd/system/stunnel-ws.service
 
 
@@ -178,7 +183,7 @@ chmod +x /usr/local/bin/badvpn-udpgw
 
 # ================= UDPGW SERVICE =================
 
-cp ~/xiavpn/sshws/udpgw.service \
+cp "$REPO_DIR"/sshws/udpgw.service \
 /etc/systemd/system/
 
 # ================= INSTALL UDP CUSTOM =================
@@ -197,12 +202,12 @@ chmod +x /usr/local/bin/udp-custom
 
 mkdir -p /etc/udp-custom
 
-cp ~/xiavpn/config/udp-custom.json \
+cp "$REPO_DIR"/config/udp-custom.json \
 /etc/udp-custom/config.json
 
 # ================= UDP CUSTOM SERVICE =================
 
-cp ~/xiavpn/sshws/udp-custom.service \
+cp "$REPO_DIR"/sshws/udp-custom.service \
 /etc/systemd/system/
 
 # ================= PERMISSION =================
