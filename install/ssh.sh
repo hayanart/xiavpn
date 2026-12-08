@@ -97,21 +97,41 @@ dropbearkey -t ecdsa -f /etc/dropbear/dropbear_ecdsa_host_key
 # ed25519 (dukungan baru ada di dropbear >=2020.79). Coba dropbearkey
 # dulu; kalau tidak didukung, fallback ke dropbearconvert dari kunci
 # host OpenSSH (/etc/ssh/ssh_host_ed25519_key) yang selalu dibuat saat
-# openssh-server terpasang. Kalau keduanya gagal, gagal keras supaya
-# setup berhenti dengan pesan jelas, bukan diam-diam tanpa kunci.
+# openssh-server terpasang. Perhatian: paket dropbear-bin 2019.78 dari
+# .deb meletakkan dropbearconvert di /usr/lib/dropbear/dropbearconvert
+# (bukan di PATH); paket Ubuntu >=2020.79 menaruhnya di /usr/bin.
+# Jadi cari binary-nya di kedua tempat. Kalau semua cara gagal, gagal
+# keras supaya setup berhenti dengan pesan jelas, bukan diam-diam
+# tanpa kunci. Tiap pesan error menyebut persis apa yang gagal.
 if [ ! -f /etc/dropbear/dropbear_ed25519_host_key ]; then
     if dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key 2>/dev/null; then
         echo "ed25519 host key dibuat via dropbearkey"
-    elif [ -f /etc/ssh/ssh_host_ed25519_key ] && dropbearconvert openssh dropbear /etc/ssh/ssh_host_ed25519_key /etc/dropbear/dropbear_ed25519_host_key; then
-        chmod 600 /etc/dropbear/dropbear_ed25519_host_key
-        dropbearkey -y -f /etc/dropbear/dropbear_ed25519_host_key >/dev/null 2>&1 || {
-            echo -e "${RED}[ERROR] Kunci ed25519 hasil convert tidak bisa dibaca dropbearkey${NC}"
-            exit 1
-        }
-        echo "ed25519 host key dibuat via dropbearconvert (fallback)"
-    else
-        echo -e "${RED}[ERROR] Gagal membuat kunci host ed25519 (dropbearkey tidak mendukung dan tidak ada /etc/ssh/ssh_host_ed25519_key)${NC}"
+    elif [ ! -f /etc/ssh/ssh_host_ed25519_key ]; then
+        echo -e "${RED}[ERROR] Gagal membuat kunci host ed25519: /etc/ssh/ssh_host_ed25519_key tidak ada${NC}"
         exit 1
+    else
+        CONVERT=""
+        for c in /usr/lib/dropbear/dropbearconvert dropbearconvert; do
+            if command -v "$c" >/dev/null 2>&1; then
+                CONVERT="$c"
+                break
+            fi
+        done
+        if [ -z "$CONVERT" ]; then
+            echo -e "${RED}[ERROR] Gagal membuat kunci host ed25519: dropbearconvert tidak ditemukan (bukan di /usr/lib/dropbear/dropbearconvert maupun di PATH)${NC}"
+            exit 1
+        fi
+        if "$CONVERT" openssh dropbear /etc/ssh/ssh_host_ed25519_key /etc/dropbear/dropbear_ed25519_host_key; then
+            chmod 600 /etc/dropbear/dropbear_ed25519_host_key
+            dropbearkey -y -f /etc/dropbear/dropbear_ed25519_host_key >/dev/null 2>&1 || {
+                echo -e "${RED}[ERROR] Kunci ed25519 hasil convert tidak bisa dibaca dropbearkey${NC}"
+                exit 1
+            }
+            echo "ed25519 host key dibuat via dropbearconvert (fallback: $CONVERT)"
+        else
+            echo -e "${RED}[ERROR] Gagal membuat kunci host ed25519: $CONVERT gagal mengonversi /etc/ssh/ssh_host_ed25519_key${NC}"
+            exit 1
+        fi
     fi
 fi
 
