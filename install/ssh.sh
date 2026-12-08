@@ -93,8 +93,27 @@ dropbearkey -t rsa -f /etc/dropbear/dropbear_rsa_host_key
 [ ! -f /etc/dropbear/dropbear_ecdsa_host_key ] && \
 dropbearkey -t ecdsa -f /etc/dropbear/dropbear_ecdsa_host_key
 
-[ ! -f /etc/dropbear/dropbear_ed25519_host_key ] && \
-dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key
+# dropbearkey 2019.78 (versi yang dipasang installer) belum mendukung
+# ed25519 (dukungan baru ada di dropbear >=2020.79). Coba dropbearkey
+# dulu; kalau tidak didukung, fallback ke dropbearconvert dari kunci
+# host OpenSSH (/etc/ssh/ssh_host_ed25519_key) yang selalu dibuat saat
+# openssh-server terpasang. Kalau keduanya gagal, gagal keras supaya
+# setup berhenti dengan pesan jelas, bukan diam-diam tanpa kunci.
+if [ ! -f /etc/dropbear/dropbear_ed25519_host_key ]; then
+    if dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key 2>/dev/null; then
+        echo "ed25519 host key dibuat via dropbearkey"
+    elif [ -f /etc/ssh/ssh_host_ed25519_key ] && dropbearconvert openssh dropbear /etc/ssh/ssh_host_ed25519_key /etc/dropbear/dropbear_ed25519_host_key; then
+        chmod 600 /etc/dropbear/dropbear_ed25519_host_key
+        dropbearkey -y -f /etc/dropbear/dropbear_ed25519_host_key >/dev/null 2>&1 || {
+            echo -e "${RED}[ERROR] Kunci ed25519 hasil convert tidak bisa dibaca dropbearkey${NC}"
+            exit 1
+        }
+        echo "ed25519 host key dibuat via dropbearconvert (fallback)"
+    else
+        echo -e "${RED}[ERROR] Gagal membuat kunci host ed25519 (dropbearkey tidak mendukung dan tidak ada /etc/ssh/ssh_host_ed25519_key)${NC}"
+        exit 1
+    fi
+fi
 
 # ================= SHELLS =================
 
